@@ -46,6 +46,11 @@ inputs:
 
       Defaults to the repository root if not set.
     required: false
+  mode:
+    required: false
+    description: >
+      The mode in which to run Fourmolu. Defaults to `check`.
+    default: "check"
 runs:
   using: 'node24'
   main: 'dist/index.js'
