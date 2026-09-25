@@ -58,6 +58,7 @@ const input_pattern = core.getInput('pattern');
 const input_follow_symbolic_links = core.getInput('follow-symbolic-links').toUpperCase() !== 'FALSE';
 const input_extra_args = core.getInput('extra-args');
 const input_working_directory = core.getInput('working-directory');
+const input_mode = core.getInput('mode');
 
 async function run() {
 
@@ -158,7 +159,7 @@ async function run() {
     if (files.length > 0) {
         await exec.exec(
             fourmolu_cached_path,
-            ['--color', 'always', '--check-idempotence', '--mode', 'check']
+            ['--color', 'always', '--check-idempotence', '--mode', input_mode]
                 .concat(extra_args)
                 .concat(files)
         );
