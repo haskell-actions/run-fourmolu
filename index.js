@@ -67,10 +67,30 @@ async function run() {
 
   // XXX: These release binaries appear to be dynamically linked, so they may not
   // run on some systems.
-  let fourmolu_linux_url = `https://github.com/fourmolu/fourmolu/releases/download/v${fourmolu_version}/fourmolu-${fourmolu_version}-linux-x86_64`;
-
   const versionWithNewFormat = "0.20.0.0";
   const useZip = compareVersions(fourmolu_version, versionWithNewFormat) >= 0;
+
+  // Map the Node.js architecture name to fourmolu release.
+  const fourmolu_linux_archs = { x64: 'x86_64', arm64: 'arm64' };
+  const fourmolu_arch = fourmolu_linux_archs[process.arch];
+
+  if (process.platform === 'linux') {
+    if (fourmolu_arch === undefined) {
+      core.setFailed(`no fourmolu binary found for architecture: ${process.arch}`);
+      return;
+    }
+    if (fourmolu_arch === 'arm64' && !useZip) {
+      core.setFailed(
+        `fourmolu ${fourmolu_version} has no Linux arm64 binary; ` +
+        `arm64 binaries are only available for fourmolu >= ${versionWithNewFormat}`
+      );
+      return;
+    }
+  }
+
+  const fourmolu_linux_asset = `fourmolu-${fourmolu_version}-linux-${fourmolu_arch}`;
+  let fourmolu_linux_url = `https://github.com/fourmolu/fourmolu/releases/download/v${fourmolu_version}/${fourmolu_linux_asset}`;
+
   if (useZip) {
     fourmolu_linux_url += ".zip";
   }
@@ -104,7 +124,7 @@ async function run() {
         const downloaded = await tool_cache.downloadTool(fourmolu_linux_url);
         if (useZip) {
             const extractedDir = await tool_cache.extractZip(downloaded);
-            fourmolu_binary = path.join(extractedDir, `fourmolu-${fourmolu_version}-linux-x86_64`, 'fourmolu');
+            fourmolu_binary = path.join(extractedDir, fourmolu_linux_asset, 'fourmolu');
         } else {
             fourmolu_binary = path.join(path.dirname(downloaded), 'fourmolu');
             fs.renameSync(downloaded, fourmolu_binary);
@@ -118,6 +138,7 @@ async function run() {
     // }
     else {
         core.setFailed("no fourmolu binary found for platform: " + process.platform);
+        return;
     }
 
     // Cache fourmolu executable

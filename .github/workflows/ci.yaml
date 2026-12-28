@@ -15,6 +15,7 @@ jobs:
       matrix:
         os:
           - ubuntu-latest
+          - ubuntu-24.04-arm
           # - macOS-latest
           # - windows-latest
     runs-on: ${{ matrix.os }}
@@ -26,6 +27,7 @@ jobs:
       - name: Test with latest version
         uses: ./.
       - name: Test with bare binary format (< 0.20.0.0)
+        if: runner.arch == 'X64'
         uses: ./.
         with:
           version: "0.19.0.1"
