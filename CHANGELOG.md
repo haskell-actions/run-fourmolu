@@ -1,3 +1,12 @@
+## run-fourmolu v14
+
+*   Add support for Linux ARM runners (e.g. `ubuntu-24.04-arm`).  This requires
+    `fourmolu >= 0.20.0.0`, since earlier releases don't provide a Linux ARM
+    binary.
+    [#37](https://github.com/haskell-actions/run-fourmolu/pull/37)
+
+    Thanks [@yiyunliu](https://github.com/yiyunliu)!
+
 ## run-fourmolu v13
 
 *   With [`fourmolu-0.20.0.0`](https://github.com/fourmolu/fourmolu/releases/tag/v0.20.0.0),
